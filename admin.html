@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang=zh>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>价格管理 · 密尔克卫上海出口报价</title>
+<style>
+:root{
+  --navy:#1B3F53; --teal:#52A2B7; --ink:#20303a; --mut:#778495;
+  --line:#dfe6ea; --bg:#f4f7f9; --warn:#b7791f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 "Microsoft YaHei","微软雅黑",Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.5px}
+header a{color:#bfe3ee;text-decoration:none;font-size:13px}
+header a:hover{text-decoration:underline}
+.wrap{padding:16px 20px 60px;max-width:1600px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.bar label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;background:#fff;color:var(--ink)}
+button{border:0;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer;background:var(--teal);color:#fff}
+button.ghost{background:#eef3f5;color:var(--navy)}
+button.danger{background:#fdecec;color:#b03a3a}
+button:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{padding:7px 16px;border-radius:8px 8px 0 0;background:#eef3f5;color:var(--navy);cursor:pointer;font-weight:600;font-size:13px}
+.tab.on{background:var(--navy);color:#fff}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:12px}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:center;white-space:nowrap}
+th{background:var(--navy);color:#fff;font-weight:600;position:sticky;top:0;z-index:2}
+th.grp{background:var(--teal)}
+td.l{text-align:left}
+td input{width:78px;border:1px solid transparent;background:transparent;text-align:center;font:inherit;padding:3px 2px;color:var(--ink);border-radius:4px}
+td input:focus{border-color:var(--teal);background:#f0fafc;outline:none}
+td input.changed{background:#fff8e1;font-weight:600}
+td input.wide{width:100%;text-align:left}
+.scroll{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.note{background:#fff8e1;border:1px solid #f0e0b0;color:#7a5c10;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:12px}
+.ok{background:#eaf7ee;border:1px solid #bfe3ca;color:#226b39}
+.tag{display:inline-block;background:#eef3f5;color:var(--mut);border-radius:4px;padding:1px 6px;font-size:11px;margin-left:6px}
+.stat{color:var(--mut);font-size:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>价格管理 · 上海海运出口报价</h1>
+  <a href="index.html">← 返回报价</a>
+  <span id=srcInfo class=stat style="color:#bfe3ee"></span>
+</header>
+<div class=wrap>
+
+  <div id=msg></div>
+
+  <div class=card>
+    <div class=bar>
+      <button id=btnSave>保存到本机</button>
+      <button class=ghost id=btnReset>恢复默认（弃用本机修改）</button>
+      <button class=ghost id=btnExport>导出 rates.json</button>
+      <label style="margin:0">导入 rates.json
+        <input type=file id=fileImp accept=".json" style="display:block;margin-top:4px">
+      </label>
+      <span class=stat id=stat></span>
+    </div>
+    <div class=note>
+      说明：本页修改保存在<strong>本机浏览器</strong>，报价页会自动读取（覆盖线上 rates.json）。<br>
+      若要<strong>让所有人都用新价</strong>，请点「导出 rates.json」把文件发给我，我重新部署即可。<br>
+      扩展箱型（45HQ／罐箱／冷藏／开顶／框架）暂无价格，留空表示不报价；填上即生效。
+    </div>
+  </div>
+
+  <div class=card>
+    <div class=tabs>
+      <div class="tab on" data-t=local>本地费 Local Charges</div>
+      <div class=tab data-t=puhuo>附加费 Surcharges</div>
+      <div class=tab data-t=ocean>海运费 Ocean Freight</div>
+    </div>
+
+    <!-- 本地费 -->
+    <div id=panelLocal>
+      <div class=bar>
+        <div><label>做箱方式</label><select id=fMethod></select></div>
+        <div><label>港口</label><select id=fPort></select></div>
+        <div><label>货类</label><select id=fCargo></select></div>
+        <div><label>费用项搜索</label><input type=text id=fItem placeholder="如 进仓费"></div>
+        <button class=ghost id=btnAddLocal>+ 新增一行</button>
+      </div>
+      <div class=scroll><table id=tblLocal></table></div>
+    </div>
+
+    <!-- 附加费 -->
+    <div id=panelPuhuo class=hidden>
+      <div class=bar>
+        <div><label>费用项搜索</label><input type=text id=fPuhuo placeholder="如 吊落箱费"></div>
+        <button class=ghost id=btnAddPuhuo>+ 新增一行</button>
+      </div>
+      <div class=scroll><table id=tblPuhuo></table></div>
+    </div>
+
+    <!-- 海运费 -->
+    <div id=panelOcean class=hidden>
+      <div class=bar>
+        <div><label>航线</label><select id=fRoute></select></div>
+        <div><label>目的港搜索</label><input type=text id=fPod placeholder="如 MOMBASA"></div>
+        <button class=ghost id=btnAddOcean>+ 新增一行</button>
+      </div>
+      <div class=scroll><table id=tblOcean></table></div>
+    </div>
+  </div>
+
+</div>
+<script src="admin.js"></script>
+</body>
+</html>
