@@ -4,6 +4,21 @@
  */
 "use strict";
 
+/* ============================================================================
+ * 模块地图（本文件按功能分区；改动前先在此定位，避免误伤）
+ * ----------------------------------------------------------------------------
+ *  [数据访问]  LOCAL/OCEAN/PUHUO/OVERRIDES · localSheet · boxPrice · lookupOcean
+ *  [常用航线]  oceanHist / rememberOcean / renderOceanHist / fillOceanHist
+ *  [客户专属价] allCustomers / allOverrides / customerOverride（最具体优先）
+ *  [算价引擎]  V4_FEES + v4Applies + buildQuote / buildQuotePlans（与 db.py 对齐）
+ *  [费率兜底]  FX_FALLBACK + loadFx（实时抓取优先，兜底表定期 update_fx.py 刷新）
+ *  [导出]      buildWorkbook（ExcelJS 加载 template.xlsx 填数）
+ *  [UI/入口]   collectParams · compute · renderPreview · init
+ * ----------------------------------------------------------------------------
+ * 对应 Python 实现见 quote_app/db.py（build_quote / build_quote_plans / export_quote_excel_multi）
+ * 改算价逻辑 → 两端同步改 + 跑 harness_v4.mjs + compare_v4.py 对账
+ * ========================================================================== */
+
 const COMPANY = {
   name: "密尔克卫智能供应链服务集团",
   contact: "杨奕泽",
@@ -58,6 +73,52 @@ function localSheet(method, port, cargo){
     if(r.method === method && r.cargo === cargo && r.port === "*") merged[key(r)] = r;
   }
   return Object.values(Object.assign({}, merged, specific));
+}
+// ---------- 海运费常用航线记忆（localStorage）----------
+const OCEAN_HIST_KEY = "mw_ocean_hist_v1";
+function oceanHist(){ try{ return JSON.parse(localStorage.getItem(OCEAN_HIST_KEY) || "[]"); }catch(e){ return []; } }
+function saveOceanHist(a){ try{ localStorage.setItem(OCEAN_HIST_KEY, JSON.stringify(a)); }catch(e){} }
+function rememberOcean(p){
+  const pod = (p.ocean_pod || "").trim();
+  if(!pod) return;
+  const prices = {};
+  document.querySelectorAll("[name^='ocean_']").forEach(el => {
+    const b = el.name.replace("ocean_", "");
+    const v = parseFloat(el.value);
+    if(!isNaN(v) && v > 0) prices[b] = v;
+  });
+  const rec = { pod, carrier: (p.ocean_carrier || "").trim(),
+                validity: (p.ocean_validity || "").trim(), note: (p.ocean_note || "").trim(), prices };
+  let a = oceanHist().filter(x => x.pod !== pod);
+  a.unshift(rec);
+  if(a.length > 20) a = a.slice(0, 20);
+  saveOceanHist(a);
+  renderOceanHist();
+}
+function renderOceanHist(){
+  const sel = $("oceanHist"); if(!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">（选一条历史录入）</option>';
+  oceanHist().forEach((h, i) => {
+    const o = document.createElement("option");
+    o.value = String(i);
+    const p20 = h.prices["20GP"], p40 = h.prices["40GP"] || h.prices["40HQ"];
+    o.textContent = `${h.pod}｜${h.carrier || "—"}` + (p20 ? ` 20GP $${p20}` : "") + (p40 ? ` 40GP $${p40}` : "");
+    sel.appendChild(o);
+  });
+  sel.value = cur;
+}
+function fillOceanHist(){
+  const sel = $("oceanHist"); if(!sel || sel.value === "") return;
+  const h = oceanHist()[parseInt(sel.value)];
+  if(!h) return;
+  $("ocean_pod").value = h.pod; $("ocean_carrier").value = h.carrier || "";
+  $("ocean_validity").value = h.validity || ""; $("ocean_note").value = h.note || "";
+  Object.keys(h.prices || {}).forEach(b => {
+    const oc = document.querySelector('[name="ocean_' + b + '"]');
+    if(oc) oc.value = h.prices[b];
+  });
+  schedulePreview();
 }
 // ---------- 客户与专属价：浏览器本机存储，叠加在 rates.json 之上 ----------
 const CUST_KEY = "mw_customers_v1";
@@ -317,6 +378,7 @@ function buildQuote(p){
 
   const lines = [], notes = [];
   let localTotalRmb = 0;
+  const hitItems = new Set();   // 命中客户专属价的费用项（用于报价单标注）
 
   function amountFor(key, itemName, per){
     if(key === "T1") return [truckFee, qty, truckFee * qty, p.pickup_addr || ""];
@@ -329,7 +391,14 @@ function buildQuote(p){
     if(key === "W2"){
       const rec = byItem["进仓费"];
       if(!rec) return [0, 0, 0, ""];
-      const unit = boxPrice(rec, box) || 0;
+      let unit = boxPrice(rec, box) || 0;
+      if(cust){
+        const ov = customerOverride(cust, rateSheet, port, cargo, "进仓费");
+        if(ov){
+          const m = { "20GP": ov.p20gp, "40GP": ov.p40gp, "40HQ": ov.p40hq };
+          if(m[box] != null){ unit = m[box]; hitItems.add("进仓费"); }
+        }
+      }
       // 人工卸货费/拆拼单费 已并入进仓费备注（人工卸货在费率表 remark②，拆拼单费在此补充）
       const mn = (rec.remark || "") + "；拆拼单费：装箱货物超过5个品名，加收100元/个";
       if(cbm > 0) return [unit, cbm, unit * cbm, mn];
@@ -370,7 +439,7 @@ function buildQuote(p){
       const ov = customerOverride(cust, rateSheet, port, cargo, rec.item);
       if(ov){
         const m = { "20GP": ov.p20gp, "40GP": ov.p40gp, "40HQ": ov.p40hq };
-        if(m[box] != null) price = m[box];
+        if(m[box] != null){ price = m[box]; hitItems.add(rec.item || itemName || key); }
       }
     }
     const pu = String(per || "").toUpperCase();
@@ -500,6 +569,8 @@ function buildQuote(p){
   return {
     method: rateSheet, method_disp: methodDisp, port, cargo, box, qty,
     customer_type: customerType, fx, is_dg: dg,
+    customer_code: cust,
+    override_items: Array.from(hitItems).sort(), has_override: hitItems.size > 0,
     pickup_addr: p.pickup_addr || "", delivery_addr: p.delivery_addr || "",
     blocks: blocks.slice().sort(), craft, cbm, n_commodity: ncomm,
     inc: { blocks, craft, rate_sheet: rateSheet },
@@ -685,6 +756,8 @@ function buildQuotePlans(p){
     multi: n>1, plans: plans, columns: plans.map(x=>x.box+" × "+x.qty),
     method: base.method, method_disp: base.method_disp, port: base.port, cargo: base.cargo,
     customer_type: base.customer_type, fx: base.fx, is_dg: base.is_dg,
+    customer_code: base.customer_code || "",
+    override_items: base.override_items || [], has_override: base.has_override || false,
     blocks: base.blocks, craft: base.craft,
     pickup_addr: base.pickup_addr, delivery_addr: base.delivery_addr,
     local: { currency: base.local.currency, rows: lines, lines: lines, notes: notes,
@@ -722,10 +795,8 @@ function fxEditHtml(){
   CCYS.forEach(c=>{ h+='<tr><td>'+c+'</td><td><input name="fx_'+c+'" type=number step=0.0001 value="'+(FX.rates[c]||"")+'" style="padding:3px 6px;width:120px"></td></tr>'; });
   return h+"</tbody></table>";
 }
-const FX_FALLBACK = { USD:1, CNY:0.1481, RMB:0.1481, EUR:1.08, GBP:1.27, JPY:0.0068, HKD:0.128,
-  SGD:0.74, AUD:0.66, CAD:0.73, CHF:1.12, TWD:0.031, KRW:0.00072, MYR:0.22, THB:0.028,
-  VND:0.00004, IDR:0.000062, PHP:0.017, INR:0.012, AED:0.272, SAR:0.267, ZAR:0.055,
-  BRL:0.18, MXN:0.05, TRY:0.029, EGP:0.021, NGN:0.00065 };
+const FX_FALLBACK = { USD:1, CNY:0.150319, EUR:1.0894, GBP:1.30482, JPY:0.006264, HKD:0.127675, SGD:0.774234, AUD:0.66107, CAD:0.700378, CHF:1.19021, TWD:0.031, KRW:0.000751, MYR:0.242424,
+  THB:0.029503, VND:4e-05, IDR:5.4e-05, PHP:0.015686, INR:0.010833, AED:0.272, SAR:0.267, ZAR:0.057303, BRL:0.179879, MXN:0.050764, TRY:0.01968, EGP:0.021, NGN:0.00065 };
 async function loadFx(force){
   try{
     const r=await fetch("/api/fx", {cache:"no-store"});
@@ -1223,6 +1294,17 @@ function loadPods(){
   list.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
 }
 $("custype").addEventListener("change", syncFx);
+const _btnOceanHist = $("btnOceanHist");
+if(_btnOceanHist) _btnOceanHist.addEventListener("click", fillOceanHist);
+const _btnOceanHistDel = $("btnOceanHistDel");
+if(_btnOceanHistDel) _btnOceanHistDel.addEventListener("click", () => {
+  const sel = $("oceanHist"); if(!sel || sel.value === "") return;
+  const h = oceanHist()[parseInt(sel.value)];
+  if(!h) return;
+  if(!confirm(`删除常用航线 ${h.pod}？`)) return;
+  saveOceanHist(oceanHist().filter((x, i) => String(i) !== sel.value));
+  renderOceanHist();
+});
 $("cargo").addEventListener("change", syncCargo);
 $("route").addEventListener("change", () => { loadCarriers(); loadPods(); });
 $("btnPrev").addEventListener("click", () => {
@@ -1293,6 +1375,7 @@ function saveQuote(){
   };
   localStorage.setItem("q_" + qno, JSON.stringify(q));
   LAST = d;
+  rememberOcean(p);
   renderHistory();
   alert("已保存：" + qno);
 }
@@ -1500,6 +1583,13 @@ async function buildWorkbook(){
   // ---- 表头箱型列 ----
   for(const hr of [5, 7, 16]){
     for(let i = 0; i < n; i++) ws.getCell(hr, PRICE + i).value = cols[i];
+  }
+
+  // ---- 客户专属价标注（标题行追加，命中才显示）----
+  if(r.has_override){
+    const tc = ws.getCell(4, 1);
+    const t = cellText(tc);
+    if(t && t.indexOf("客户专属价") < 0) tc.value = t.replace(/\s+$/, "") + "   ·   客户专属价";
   }
 
   // ---- 名称 → 行（只保留首个，避免合并 slave 覆盖）----
@@ -1721,6 +1811,7 @@ async function init(){
   syncFx(); syncCargo(); syncCraft();
   initDgPanel();
   syncBoxes(); syncCust(); calcIns(); loadFx();
+  renderOceanHist();
   ["拖车","仓库","报关","订舱"].forEach(v => { const cb = document.querySelector(`.chip input[value="${v}"]`); if(cb) cb.checked = true; });
   syncBlocks();
   schedulePreview();
