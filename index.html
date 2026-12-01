@@ -300,6 +300,10 @@
        <div><label>POD 目的港</label><input id=ocean_pod name=ocean_pod placeholder="如 MOMBASA / JEBEL ALI"></div>
        <div><label>船公司</label><input id=ocean_carrier name=ocean_carrier placeholder="如 CMA / MSK"></div>
      </div>
+     <div class=grid2 style="margin-top:8px;align-items:end">
+       <div><label>常用航线（出单自动记住，一键填入）</label><select id=oceanHist><option value="">（选一条历史录入）</option></select></div>
+       <div style="display:flex;gap:8px"><button type=button class=sm id=btnOceanHist>填入</button><button type=button class=sm id=btnOceanHistDel>删除</button></div>
+     </div>
      <div class=grid2 style="margin-top:12px">
        <div><label>价格有效期</label><input id=ocean_validity name=ocean_validity placeholder="如 2026-09-30"></div>
        <div><label>备注（是否含 DG / LSS 等）</label><input id=ocean_note name=ocean_note placeholder="如 含DG附加费 / 不含LSS"></div>
