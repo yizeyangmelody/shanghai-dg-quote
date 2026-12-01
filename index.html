@@ -1,0 +1,442 @@
+<!doctype html><html lang=zh><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>密尔克卫 · 上海出口危化品 自动报价（线上版）</title>
+<style>
+ :root{--navy:#1B3F53;--teal:#52A2B7;--ink:#23303a;--mut:#7a8a96;--line:#dde3e9;--soft:#eef3f6;--bg:#f4f6f8}
+ body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+ header{background:var(--navy);color:#fff;padding:14px 22px;font-size:18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;letter-spacing:.5px}
+ header .rate{font-size:12px;font-weight:400;opacity:.85}
+ .wrap{max-width:1320px;margin:18px auto;padding:0 16px}
+ .nav a{color:var(--navy);margin-right:16px;text-decoration:none;font-weight:600;font-size:14px;cursor:pointer}
+ .nav{margin:12px 0 18px}
+ .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(27,63,83,.04)}
+ .sec-h{font-weight:700;color:var(--navy);margin:2px 0 14px;font-size:15px;display:flex;align-items:center;gap:8px}
+ .sec-h::before{content:"";width:5px;height:16px;background:var(--teal);border-radius:3px;display:inline-block}
+ label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px;font-weight:600}
+ select,input{width:100%;padding:9px 10px;border:1px solid #c7d0d8;border-radius:8px;font-size:14px;box-sizing:border-box;background:#fff;color:var(--ink);font-family:inherit}
+ select:focus,input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(82,162,183,.15)}
+ .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+ .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+ .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+ .boxgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+ .boxrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;font-weight:400;color:var(--ink);margin:0;cursor:pointer;user-select:none}
+ .boxrow.on{border-color:var(--teal);background:#f2f9fb}
+ .boxrow input[type=checkbox]{width:auto;margin:0;accent-color:var(--teal);flex:0 0 auto}
+ .boxrow input[type=number]{width:58px;padding:4px 6px;margin:0;flex:0 0 auto}
+ .boxrow .bx{font-weight:700;color:var(--navy);font-size:13px;min-width:46px}
+ .fxtable{width:100%;border-collapse:collapse;font-size:13px}
+ .fxtable th,.fxtable td{border:1px solid var(--line);padding:5px 7px;text-align:left}
+ .fxtable th{background:var(--soft);color:var(--navy);font-weight:700}
+ .pvtable{width:100%;border-collapse:collapse;font-size:12px}
+ .pvtable th,.pvtable td{border-bottom:1px solid var(--soft);padding:4px 6px}
+ .pvtable th{background:var(--soft);color:var(--navy);font-weight:700;text-align:right}
+ .pvtable th:first-child,.pvtable td:first-child{text-align:left}
+ .pvtable td.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ .pvtable tr.grp td{background:#f7fafb;font-weight:700;color:var(--navy)}
+ .layout{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:20px}
+ .left{min-width:0}
+ .right{min-width:0;align-self:stretch}
+ button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:12px 22px;font-size:15px;cursor:pointer;font-weight:700;font-family:inherit}
+ button:hover{background:#163544}
+ button.sec{background:#5b7083}
+ button.sm{background:var(--soft);color:var(--navy);padding:6px 12px;font-size:13px;font-weight:600}
+ .mut{color:var(--mut);font-size:12px}
+ .blocksel{display:flex;flex-wrap:wrap;gap:10px}
+ .chip{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600;color:var(--ink);background:#fff;user-select:none;transition:.15s;font-size:14px}
+ .chip input{width:auto;margin:0;accent-color:var(--teal)}
+ .chip.on{border-color:var(--teal);background:#eaf4f7;color:var(--navy)}
+ .dgpanel{margin-top:14px;border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:#fbfdfe}
+ .dgpanel>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:13px}
+ .ungrid{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+ .unchip{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:400;color:var(--ink);background:#fff;cursor:pointer;margin:0;user-select:none}
+ .unchip input{width:auto;margin:0;accent-color:var(--teal)}
+ .unchip.on{border-color:var(--teal);background:#eaf4f7;font-weight:600;color:var(--navy)}
+ .custbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+ .custbar .dl{font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+ .mini{width:100%;padding:3px 6px;font-size:12px;border:1px solid var(--line);border-radius:6px;font-family:inherit;background:#fff;color:var(--ink)}
+ .mini.num{text-align:right;font-variant-numeric:tabular-nums}
+ .tag-sys{background:#fff4e5;color:#8a5a00;border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap}
+ .tag-loc{background:#eaf4f7;color:var(--navy);border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap}
+ .cmsg{margin-top:10px;font-size:12px;line-height:1.7;border-left:3px solid var(--teal);padding-left:9px;color:var(--ink)}
+ .cmsg.bad{border-left-color:#c0392b}
+ .cmsg ul{margin:4px 0 0 16px;padding:0}
+ .dgres{margin-top:10px;font-size:12px;line-height:1.7;border-left:3px solid var(--teal);padding-left:9px;color:var(--ink)}
+ .dgres.bad{border-left-color:#c0392b}
+ .dgres b{color:var(--navy)}
+ .block{border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden;background:#fff}
+ .block-h{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--soft);font-weight:700;color:var(--navy);font-size:15px;cursor:pointer}
+ .block-h .tag{margin-left:auto;font-size:12px;color:var(--mut);font-weight:400}
+ .block-body{padding:16px 18px}
+ .block.collapsed .block-body{display:none}
+ .block.collapsed{opacity:.5}
+ table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+ th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+ th{background:var(--soft);color:var(--navy)}
+ .total{font-size:18px;font-weight:800;color:var(--navy);margin-top:10px}
+ .pill{display:inline-block;background:#eaf4f7;color:var(--navy);padding:2px 9px;border-radius:20px;font-size:12px;margin:2px}
+ .quote-no{font-size:22px;font-weight:800;color:var(--navy);margin:6px 0}
+ .ok{color:#1a7f37;font-weight:600}
+ a.dl{color:var(--navy);text-decoration:none;font-weight:700}
+ .hidden{display:none}
+ .preview-pane{position:sticky;top:18px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(27,63,83,.06);max-height:calc(100vh - 40px);overflow:auto}
+ .pv-sec{font-weight:700;color:var(--navy);font-size:14px;margin:14px 0 6px;border-bottom:2px solid var(--teal);padding-bottom:4px}
+ .pv-line{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line)}
+ .pv-line .v{font-weight:600}
+ .pv-sub{color:var(--mut);font-size:12px;padding-left:8px}
+ .pv-grand{margin-top:14px;font-size:20px;font-weight:800;color:var(--navy);text-align:right}
+ .pv-info{font-size:13px;color:var(--ink);background:var(--soft);border-radius:8px;padding:10px 12px;margin-bottom:4px}
+ .pv-empty{color:var(--mut);font-size:13px;text-align:center;padding:30px 0}
+ .warn{background:#fff4e5;border:1px solid #ffd8a8;color:#8a5a00;border-radius:8px;padding:8px 10px;font-size:12px;margin-top:8px}
+ .subops{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}
+ .subops label{display:flex;align-items:center;gap:6px;font-weight:400;color:var(--ink);font-size:13px;margin:0}
+ .subops input{width:auto;margin:0;accent-color:var(--teal)}
+ .modal{position:fixed;inset:0;background:rgba(27,63,83,.45);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
+ .modal.show{display:flex}
+ .modal .card{max-width:900px;width:100%;margin:0}
+ .close{float:right;cursor:pointer;color:var(--mut);font-weight:700}
+ .row-actions{display:flex;gap:10px;margin-top:14px}
+ .row-actions button{flex:1}
+</style></head>
+<body>
+<header>密尔克卫 · 上海出口危化品 自动报价系统 <span class=rate>线上版 ｜ 数据更新：<span id=rateUpd>—</span> ｜ 来源：<span id=rateSrc>—</span></span></header>
+<div class=wrap>
+ <div class=nav>
+   <a id=navQuote>报价生成</a>
+   <a id=navHist>历史报价</a>
+   <a href="admin.html" title="更新后台价格">价格管理 ⚙</a>
+ </div>
+ <div id=viewQuote>
+<form id=f>
+<input type=hidden name=fx_rates id=fxRatesInput>
+<div class=layout>
+ <div class=left>
+
+  <div class=card>
+   <div class=sec-h>基础信息</div>
+   <div class=grid2>
+     <div>
+       <label>客户（直接输入代码，或从客户库下拉选择）</label>
+       <input name=customer_code id=custCode list=custList placeholder="如 ABC｜留空 = 散客" autocomplete=off>
+       <datalist id=custList></datalist>
+     </div>
+     <div><label>客户名称</label><input name=customer_name id=custName placeholder="留空 = 散客"></div>
+   </div>
+   <div class=grid2 style="margin-top:14px">
+     <div><label>客户类型</label><select name=customer_type id=custype><option>国内</option><option>国外</option></select></div>
+     <div id=fxrow style="display:none"><label>汇率 FX (1 USD = ? RMB，国外客户本地费折算用)</label><input name=fx type=number step=0.01 value="6.75"></div>
+   </div>
+  </div>
+
+  <div class=card>
+   <div class=sec-h>客户管理 · 专属价 · 模板导入</div>
+   <div class=mut style="margin-bottom:12px">客户与专属价存在本机浏览器，改完立刻生效。点「下载客户专属价模板」填好后再「导入模板」，一次可录入多个客户及其专属价。</div>
+   <div class=custbar>
+     <a class=dl href="客户专属价模板.xlsx" download>↓ 下载客户专属价模板</a>
+     <button type=button class=sm id=custTplImport>导入模板</button>
+     <input type=file id=custTplFile accept=".xlsx" class=hidden>
+     <button type=button class=sm id=custBakExport>导出备份</button>
+     <button type=button class=sm id=custBakImport>导入备份</button>
+     <input type=file id=custBakFile accept=".json" class=hidden>
+   </div>
+   <div id=custMsgs></div>
+
+   <div class=sec-h style="font-size:13px;margin-top:16px">客户列表</div>
+   <table class=fxtable>
+     <thead><tr><th style="width:110px">客户代码</th><th>客户名称</th><th style="width:70px">专属价</th><th>备注</th><th style="width:96px">操作</th></tr></thead>
+     <tbody id=custRows></tbody>
+   </table>
+   <div class=grid3 style="margin-top:10px">
+     <div><label>客户代码 *</label><input id=custNewCode placeholder="如 ABC"></div>
+     <div><label>客户名称</label><input id=custNewName placeholder="如 远景能源"></div>
+     <div><label>备注</label><input id=custNewNote placeholder="选填"></div>
+   </div>
+   <button type=button class=sm id=custAdd style="margin-top:8px">+ 添加客户</button>
+
+   <div class=sec-h style="font-size:13px;margin-top:20px">客户专属价（选中该客户报价时自动套用）</div>
+   <div class=grid2 style="align-items:end">
+     <div><label>选择客户</label><select id=ovCust></select></div>
+     <div><button type=button class=sm id=ovAdd>+ 添加一行专属价</button></div>
+   </div>
+   <div id=ovBox style="margin-top:10px"></div>
+   <datalist id=itemList></datalist>
+  </div>
+
+  <div class=card>
+   <div class=sec-h>① 选择客户需要的服务块（六大板块，自由组合）</div>
+   <div class=blocksel>
+     <div class="chip"><input type=checkbox name=blocks value=拖车> <span>拖车 Trucking</span></div>
+     <div class="chip"><input type=checkbox name=blocks value=仓库> <span>仓库 Warehouse</span></div>
+     <div class="chip"><input type=checkbox name=blocks value=报关> <span>报关 Customs</span></div>
+     <div class="chip"><input type=checkbox name=blocks value=订舱> <span>订舱 Booking</span></div>
+     <div class="chip"><input type=checkbox name=blocks value=保险> <span>保险 Insurance</span></div>
+     <div class="chip"><input type=checkbox name=blocks value=海外> <span>海外 Overseas</span></div>
+   </div>
+  </div>
+
+  <div class=card>
+   <div class=sec-h>② 货物维度 / 箱型方案</div>
+   <div class=grid>
+     <div><label>港口</label><select name=port><option>外港</option><option>洋山</option><option>*</option></select></div>
+     <div><label>货类</label><select name=cargo id=cargo><option>普货</option><option>9类</option><option>普危</option><option>高危</option></select></div>
+   </div>
+   <details class=dgpanel id=dgPanel>
+     <summary>危险品 UN 分类速判 · 不确定货类时点这里</summary>
+     <div class=mut style="margin-top:8px">勾选 UN 类别（可多选，双重危险自动从高归类）→ 选包装类别 / 特殊属性 → 点「判定货类」自动带出上方货类。</div>
+     <div class=ungrid id=unGrid></div>
+     <div class=grid2 style="margin-top:12px">
+       <div><label>包装类别 PG（仅 3 类等用得上）</label><select id=unPg><option value="">不适用</option><option value="I">I 类包装</option><option value="II">II 类包装</option><option value="III">III 类包装</option></select></div>
+       <div><label>UN 编号（选填，仅记录在案）</label><input id=unNo placeholder="如 UN1993 / UN1263"></div>
+     </div>
+     <div class=ungrid id=dgFlags></div>
+     <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+       <button type=button class=sm id=btnClassify>判定货类</button>
+       <button type=button class=sm id=btnClassifyReset>清空</button>
+     </div>
+     <div class=dgres id=dgRes style="display:none"></div>
+   </details>
+
+   <div class=mut style="margin-top:14px">箱型方案：勾选一个或多个箱型 → 一个箱型一列，并列报价</div>
+   <div class=boxgrid id=boxGrid>
+     <label class="boxrow on">
+       <input type=checkbox name=boxsel_20GP value=1 checked>
+       <span class=bx>20GP</span>
+       <input name=qty_20GP type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_40GP value=1 >
+       <span class=bx>40GP</span>
+       <input name=qty_40GP type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_40HQ value=1 >
+       <span class=bx>40HQ</span>
+       <input name=qty_40HQ type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_45HQ value=1 >
+       <span class=bx>45HQ</span>
+       <input name=qty_45HQ type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_20TK value=1 >
+       <span class=bx>20TK</span>
+       <input name=qty_20TK type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_40TK value=1 >
+       <span class=bx>40TK</span>
+       <input name=qty_40TK type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_20RF value=1 >
+       <span class=bx>20RF</span>
+       <input name=qty_20RF type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_40RF value=1 >
+       <span class=bx>40RF</span>
+       <input name=qty_40RF type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_20OT value=1 >
+       <span class=bx>20OT</span>
+       <input name=qty_20OT type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_40OT value=1 >
+       <span class=bx>40OT</span>
+       <input name=qty_40OT type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_20FR value=1 >
+       <span class=bx>20FR</span>
+       <input name=qty_20FR type=number min=1 value=1 title="箱量（箱）">
+     </label>
+     <label class="boxrow">
+       <input type=checkbox name=boxsel_40FR value=1 >
+       <span class=bx>40FR</span>
+       <input name=qty_40FR type=number min=1 value=1 title="箱量（箱）">
+     </label>
+   </div>
+  </div>
+
+  <div class="block" data-block=拖车>
+   <div class=block-h><span>拖车 Trucking</span><span class=tag>提送地址 / 拖车运费</span></div>
+   <div class=block-body>
+     <div class=grid2>
+       <div><label>运输方式</label><select name=truck_mode><option>整车</option><option>零担</option></select></div>
+       <div><label>拖车运费 (RMB 手填，每车)</label><input name=truck_fee type=number step=0.01 value=""></div>
+     </div>
+     <div class=grid2 style="margin-top:12px">
+       <div><label>提货地址</label><input name=pickup_addr placeholder="提货地址"></div>
+       <div><label>送货地址（含送货目的地）</label><input name=truck_delivery placeholder="如 外高桥 / 芦潮港 / 客户仓库"></div>
+     </div>
+     <div class=subops>
+       <label><input type=checkbox name=opt_items value=T4> 吊落箱费</label>
+       <label><input type=checkbox name=opt_items value=T5> 落箱堆存费</label>
+       <label><input type=checkbox name=opt_items value=T6> 预提箱费</label>
+     </div>
+     <p class=mut>纯零担运输不产生洋山提箱费。</p>
+   </div>
+  </div>
+
+  <div class="block" data-block=仓库>
+   <div class=block-h><span>仓库 Warehouse</span><span class=tag>做箱方式 / 选仓 / 进仓费</span></div>
+   <div class=block-body>
+     <div class=grid2>
+       <div><label>做箱方式 Method</label><select name=craft id=craft><option>门点做箱</option><option selected>进仓内装</option></select></div>
+       <div><label>仓库选择（按货类自动带出）</label><select name=warehouse id=warehouse></select></div>
+     </div>
+     <div id=whWarn class=warn hidden></div>
+     <div class=mut id=craftNote style="margin-top:10px"></div>
+   </div>
+  </div>
+
+  <div class="block" data-block=订舱>
+   <div class=block-h><span>订舱 Booking</span><span class=tag>海运费 / 单证</span></div>
+   <div class=block-body>
+     <div class=sec-h style="margin:0 0 8px">海运费（人工录入，进报价单）</div>
+     <div class=grid2>
+       <div><label>POD 目的港</label><input id=ocean_pod name=ocean_pod placeholder="如 MOMBASA / JEBEL ALI"></div>
+       <div><label>船公司</label><input id=ocean_carrier name=ocean_carrier placeholder="如 CMA / MSK"></div>
+     </div>
+     <div class=grid2 style="margin-top:12px">
+       <div><label>价格有效期</label><input id=ocean_validity name=ocean_validity placeholder="如 2026-09-30"></div>
+       <div><label>备注（是否含 DG / LSS 等）</label><input id=ocean_note name=ocean_note placeholder="如 含DG附加费 / 不含LSS"></div>
+     </div>
+     <div class=grid2 id=oceanGrid style="margin-top:8px"></div>
+
+     <div class=sec-h style="margin:18px 0 8px">公司运价表参考（不计入报价）</div>
+     <div class=grid2>
+       <div><label>航线</label><select name=route id=route></select></div>
+       <div><label>船司</label><select name=carrier id=carrier></select></div>
+     </div>
+     <div class=grid2 style="margin-top:12px">
+       <div><label>目的港 POD</label><select name=pod id=pod></select></div>
+       <div style="align-self:end"><button type=button class=sm id=btnPrev>查参考价</button></div>
+     </div>
+     <div id=oceanPrev class=mut hidden></div>
+
+     <div class=subops>
+       <label><input type=checkbox name=opt_items value=B9> 订舱取消费</label>
+       <label><input type=checkbox name=opt_items value=B10> AMS/ACI/ENS</label>
+     </div>
+   </div>
+  </div>
+
+  <div class="block" data-block=保险>
+   <div class=block-h><span>保险 Insurance</span><span class=tag>货值 × 费率 + 操作费</span></div>
+   <div class=block-body>
+     <div class=grid3>
+       <div><label>货值</label><input id=insuredValue name=insured_value type=number step=0.01 value=""></div>
+       <div><label>货值币种</label><select id=insuredCcy name=insured_currency>
+          <option>USD</option>
+          <option>CNY</option>
+          <option>EUR</option>
+          <option>GBP</option>
+          <option>JPY</option>
+          <option>HKD</option>
+          <option>SGD</option>
+          <option>AUD</option>
+          <option>CAD</option>
+          <option>CHF</option>
+          <option>TWD</option>
+          <option>KRW</option>
+          <option>MYR</option>
+          <option>THB</option>
+          <option>VND</option>
+          <option>IDR</option>
+          <option>PHP</option>
+          <option>INR</option>
+          <option>AED</option>
+          <option>SAR</option>
+          <option>ZAR</option>
+          <option>BRL</option>
+          <option>MXN</option>
+          <option>TRY</option>
+          <option>EGP</option>
+          <option>NGN</option>
+       </select></div>
+       <div><label>费率 (%)</label><input id=insRate name=insurance_rate type=number step=0.001 value="" placeholder="如 0.15"></div>
+     </div>
+     <div class=grid2 style="margin-top:12px">
+       <div><label>操作费 (USD，可加)</label><input id=insOp name=insurance_op_fee type=number step=0.01 value=""></div>
+       <div><label>或直接手填保费 (USD，未填货值时生效)</label><input id=insManual name=insurance type=number step=0.01 value=""></div>
+     </div>
+     <div id=insCalc class=mut style="margin-top:10px"></div>
+   </div>
+  </div>
+
+  <div class="block" data-block=海外>
+   <div class=block-h><span>海外 Overseas</span><span class=tag>清关 / 送货 / 税费（USD）</span></div>
+   <div class=block-body>
+     <div><label>送货地址 Delivery Address</label><input name=delivery_addr placeholder="海外段送货地址"></div>
+     <div id=fxBar style="margin-top:14px"></div>
+     <table id=destTbl style="margin-top:10px">
+      <tr><th>费用项目</th><th>金额</th><th>币种</th><th></th></tr>
+      <tr><td><input name=dest_item placeholder="如 Delivery / Customs"></td>
+          <td><input name=dest_amount type=number step=0.01 placeholder=金额></td>
+          <td><select name=dest_cur>
+          <option>USD</option>
+          <option>CNY</option>
+          <option>EUR</option>
+          <option>GBP</option>
+          <option>JPY</option>
+          <option>HKD</option>
+          <option>SGD</option>
+          <option>AUD</option>
+          <option>CAD</option>
+          <option>CHF</option>
+          <option>TWD</option>
+          <option>KRW</option>
+          <option>MYR</option>
+          <option>THB</option>
+          <option>VND</option>
+          <option>IDR</option>
+          <option>PHP</option>
+          <option>INR</option>
+          <option>AED</option>
+          <option>SAR</option>
+          <option>ZAR</option>
+          <option>BRL</option>
+          <option>MXN</option>
+          <option>TRY</option>
+          <option>EGP</option>
+          <option>NGN</option>
+          </select></td>
+          <td></td></tr>
+     </table>
+     <button type=button class=sm id=btnAddDest style="margin-top:8px">+ 添加一行海外费用</button>
+     <p class=mut style="margin-top:8px">非 USD 金额按上方实时汇率自动折算成 USD 计入报价。</p>
+   </div>
+  </div>
+
+  <button type=button id=btnSave style="width:100%;margin-top:4px">生成正式报价单并保存</button>
+ </div>
+
+ <div class=right>
+  <div class=preview-pane>
+   <div class=sec-h>实时报价预览</div>
+   <div id=preview><div class=pv-empty>填写左侧信息后，这里自动显示报价明细与合计。</div></div>
+   <div class=row-actions>
+     <button type=button class=sec id=btnExport>导出 Excel</button>
+   </div>
+  </div>
+ </div>
+</div>
+</form>
+ </div>
+
+ <div id=viewHist class=hidden>
+  <div class=card>
+   <div class=sec-h>历史报价（本机浏览器存储）</div>
+   <div id=histList class=mut>暂无记录。生成报价单后会保存在此。</div>
+  </div>
+ </div>
+</div>
+
+<div class=modal id=modal><div class=card><span class=close id=modalClose>✕ 关闭</span><div id=modalBody></div></div></div>
+
+<script src="libs/exceljs.min.js"></script>
+<script src="app.js"></script>
+</body></html>
