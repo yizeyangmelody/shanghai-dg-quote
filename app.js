@@ -1604,6 +1604,7 @@ async function buildWorkbook(){
     "C1": "报关费", "C2": "危申报", "C3": "海关查验服务费",
     "T1": "提货费", "W1": "仓库进门费", "W2": "进仓费", "W3": "内装费",
     "W5": "船边直装费", "W7": "堆存费", "T2": "洋山提箱费", "W6": "加固费" };
+  const FMT_RMB = "¥#,##0", FMT_USD = "$#,##0", FMT_USD2 = "$#,##0.00";
 
   // ---- 收集系统费用项（单价）；lines 优先于 notes（避免跨箱型分裂时被覆盖）----
   const sys_items = {};
@@ -1650,7 +1651,7 @@ async function buildWorkbook(){
     const it = sys_items[key];
     for(let i = 0; i < n; i++){
       const v = (i < it.prices.length) ? it.prices[i] : null;
-      if(v) ws.getCell(rr, PRICE + i).value = v;
+      if(v){ const cell = ws.getCell(rr, PRICE + i); cell.value = v; cell.numFmt = FMT_RMB; }
     }
     let rmk = String(it.remark || "");
     if(SKIP_REMARK[key]){
@@ -1670,7 +1671,11 @@ async function buildWorkbook(){
   const r6 = name_row["海运费"];
   if(ocean && r6){
     const bl = ocean.base_list || [];
-    for(let i = 0; i < n; i++) ws.getCell(r6, PRICE + i).value = (i < bl.length ? bl[i] : null);
+    for(let i = 0; i < n; i++){
+      const cell = ws.getCell(r6, PRICE + i);
+      cell.value = (i < bl.length ? bl[i] : null);
+      if(cell.value) cell.numFmt = FMT_USD;
+    }
     const line3 = [ocean.remarks, ocean.validity ? ("Valid till " + ocean.validity) : ""].filter(Boolean).join(", ");
     let meta = "POL: SHA POD: " + (ocean.pod || "") + "\nCarrier: " + (ocean.carrier || "");
     if(line3) meta += "\n" + line3;
@@ -1696,14 +1701,14 @@ async function buildWorkbook(){
     if(PLACEHOLDER.indexOf(rmk) >= 0) rmk = "";
     const vals = it.prices || [];
     if(!vals.some(x => x) && !rmk) return;   // 无价无备注的追加行不输出
-    extra_rows.push({ name: (f ? f[1] : k), en: V4_EN[k] || "", per: (f ? f[7] : ""), vals: vals, remark: rmk });
+    extra_rows.push({ name: (f ? f[1] : k), en: V4_EN[k] || "", per: (f ? f[7] : ""), vals: vals, remark: rmk, cur: "RMB" });
   });
   if(ins && (ins.amount || 0)){
-    extra_rows.push({ name: "保险费", en: "Insurance", per: "票", vals: new Array(n).fill(ins.amount || 0),
+    extra_rows.push({ name: "保险费", en: "Insurance", per: "票", vals: new Array(n).fill(ins.amount || 0), cur: "USD",
       remark: ins.insured_value ? (ins.insured_value + " " + (ins.insured_currency || "") + (ins.rate_pct ? " × " + ins.rate_pct + "%" : "") + (ins.op_fee ? " + 操作费 " + ins.op_fee : "")) : "" });
   }
-  destLines.forEach(x => extra_rows.push({ name: x.item || "", en: "", per: "", vals: new Array(n).fill(x.amount || 0), remark: x.fx_note || "" }));
-  if(r.dest && destLines.length) extra_rows.push({ name: "海外段合计", en: "Overseas Total", per: "", vals: new Array(n).fill(r.dest.total_usd || 0), remark: "" });
+  destLines.forEach(x => extra_rows.push({ name: x.item || "", en: "", per: "", vals: new Array(n).fill(x.amount || 0), remark: x.fx_note || "", cur: "USD" }));
+  if(r.dest && destLines.length) extra_rows.push({ name: "海外段合计", en: "Overseas Total", per: "", vals: new Array(n).fill(r.dest.total_usd || 0), remark: "", cur: "USD" });
 
   if(extra_rows.length){
     const cnt = extra_rows.length;
@@ -1722,9 +1727,10 @@ async function buildWorkbook(){
       ws.getCell(rr, 1).value = er.name;
       if(er.en) ws.getCell(rr, 2).value = er.en;
       ws.getCell(rr, 3).value = er.per;
+      const fmt = (er.cur === "USD") ? FMT_USD2 : FMT_RMB;
       for(let ci = 0; ci < n; ci++){
         const v = (ci < er.vals.length) ? er.vals[ci] : null;
-        if(v) ws.getCell(rr, PRICE + ci).value = v;
+        if(v){ const cell = ws.getCell(rr, PRICE + ci); cell.value = v; cell.numFmt = fmt; }
       }
       if(er.remark) ws.getCell(rr, RMK).value = er.remark;
     }
