@@ -613,14 +613,16 @@ function collectParams(){
   const optQty = {};
   ["T5", "W7"].forEach(k => { const v = numOf("opt_qty_" + k); if(v !== "" && v != null) optQty[k] = parseFloat(v); });
 
-  // ---- 箱型方案（多箱型并列）：勾选的箱型 → [{box, qty, ocean}] ----
+  // ---- 箱型方案（多箱型并列）：勾选的箱型 → [{box, qty, ocean, truck_fee}] ----
   const boxPlans = [];
   document.querySelectorAll(".boxrow input[type=checkbox]").forEach(cb => {
     if(!cb.checked) return;
     const b = cb.name.replace("boxsel_", "");
     const qt = parseInt((document.querySelector('[name="qty_' + b + '"]') || {}).value || 1) || 1;
     const oc = document.querySelector('[name="ocean_' + b + '"]');
-    boxPlans.push({ box: b, qty: Math.max(1, qt), ocean: parseFloat((oc || {}).value || 0) || 0 });
+    const tf = document.querySelector('[name="truck_fee_' + b + '"]');
+    boxPlans.push({ box: b, qty: Math.max(1, qt), ocean: parseFloat((oc || {}).value || 0) || 0,
+                    truck_fee: parseFloat((tf || {}).value || 0) || 0 });
   });
 
   return {
@@ -631,7 +633,7 @@ function collectParams(){
     box_plans: boxPlans,
     cbm: flt("cbm", 0),
     n_commodity: parseInt(numOf("n_commodity") || 1) || 1,
-    truck_fee: flt("truck_fee", 0),
+    truck_fee: (boxPlans[0] ? boxPlans[0].truck_fee : 0),   // 兼容单箱路径：取第一箱型的拖车费
     customer_code: (q("customer_code").value || "").trim(),
     customer_name: q("customer_name") ? q("customer_name").value.trim() : "",
     customer_type: q("customer_type").value,
@@ -725,6 +727,7 @@ function buildQuotePlans(p){
     pp.box=pl.box; pp.qty=pl.qty;
     pp.ocean20 = /^20/.test(pl.box) ? pl.ocean : 0;
     pp.ocean40 = /^20/.test(pl.box) ? 0 : pl.ocean;
+    if(pl.truck_fee != null) pp.truck_fee = pl.truck_fee;
     return buildQuote(pp);
   });
   const n=results.length, base=results[0];
@@ -849,6 +852,18 @@ function syncBoxes(){
     const cb=row.querySelector("input[type=checkbox]");
     row.classList.toggle("on", cb.checked);
   });
+  // 拖车运费按箱型分列（与海运费同样交互）
+  const tg=$("truckGrid");
+  if(tg){
+    const old={};
+    tg.querySelectorAll("input").forEach(i=>{ old[i.name]=i.value; });
+    tg.innerHTML="";
+    boxselOf().forEach(b=>{
+      const d=document.createElement("div");
+      d.innerHTML='<label>拖车运费 '+b+' (RMB/车)</label><input name="truck_fee_'+b+'" type=number step=0.01 value="'+(old["truck_fee_"+b]||"")+'">';
+      tg.appendChild(d);
+    });
+  }
   const g=$("oceanGrid"); if(!g) return;
   const old={};
   g.querySelectorAll("input").forEach(i=>{ old[i.name]=i.value; });
