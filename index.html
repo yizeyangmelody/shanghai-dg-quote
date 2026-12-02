@@ -1,6 +1,8 @@
 <!doctype html><html lang=zh><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>密尔克卫 · 上海出口危化品 自动报价（线上版）</title>
+<link rel=icon type=image/svg+xml href=favicon.svg>
+<link rel=apple-touch-icon href=favicon.png>
 <style>
  :root{--navy:#1B3F53;--teal:#52A2B7;--ink:#23303a;--mut:#7a8a96;--line:#dde3e9;--soft:#eef3f6;--bg:#f4f6f8}
  body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;margin:0;background:var(--bg);color:var(--ink)}
@@ -265,8 +267,8 @@
    <div class=block-body>
      <div class=grid2>
        <div><label>运输方式</label><select name=truck_mode><option>整车</option><option>零担</option></select></div>
-       <div><label>拖车运费 (RMB 手填，每车)</label><input name=truck_fee type=number step=0.01 value=""></div>
      </div>
+     <div class=grid2 id=truckGrid style="margin-top:8px"></div>
      <div class=grid2 style="margin-top:12px">
        <div><label>提货地址</label><input name=pickup_addr placeholder="提货地址"></div>
        <div><label>送货地址（含送货目的地）</label><input name=truck_delivery placeholder="如 外高桥 / 芦潮港 / 客户仓库"></div>
